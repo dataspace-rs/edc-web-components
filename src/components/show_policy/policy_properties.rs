@@ -1,7 +1,6 @@
-use crate::components::{ConstraintRenderer, DidLabel, Identifier};
+use crate::components::{ConstraintRenderer, DidLabel};
 use edc_connector_client::types::policy::{Obligation, Permission, Prohibition};
 use patternfly_yew::prelude::*;
-use std::collections::HashMap;
 use yew::prelude::*;
 
 #[derive(Clone, Debug, PartialEq, Properties)]
@@ -9,7 +8,6 @@ pub struct PolicyPropertiesProps {
   pub permissions: Vec<Permission>,
   pub obligations: Vec<Obligation>,
   pub prohibitions: Vec<Prohibition>,
-  pub extensible_properties: HashMap<String, serde_json::Value>,
   pub assigner: Option<String>,
   pub assignee: Option<String>,
 }
@@ -79,30 +77,6 @@ pub fn PolicyProperties(props: &PolicyPropertiesProps) -> Html {
       .collect::<Html>()
   };
 
-  let extensible_properties = if props.extensible_properties.is_empty() {
-    None
-  } else {
-    let extensible_properties =
-      props
-        .extensible_properties
-        .iter()
-        .enumerate()
-        .map(|(index, (key, value))| {
-          html_nested! {
-            <SimpleListItem key={index}>
-              <Identifier id={key.clone()} />
-              <div>{ value.to_string() }</div>
-            </SimpleListItem>
-          }
-        });
-
-    Some(html_nested!(
-      <DescriptionGroup term="Extensible Properties">
-        <SimpleList>{ for extensible_properties }</SimpleList>
-      </DescriptionGroup>
-    ))
-  };
-
   let assigner = props
     .assigner
     .as_ref()
@@ -136,7 +110,6 @@ pub fn PolicyProperties(props: &PolicyPropertiesProps) -> Html {
       <DescriptionGroup term="Permissions">{ permissions }</DescriptionGroup>
       <DescriptionGroup term="Obligations">{ obligations }</DescriptionGroup>
       <DescriptionGroup term="Prohibitions">{ prohibitions }</DescriptionGroup>
-      { extensible_properties }
       { assigner }
       { assignee }
     </>

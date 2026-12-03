@@ -17,10 +17,6 @@ pub struct ShowPolicyProps {
   pub hide_id: bool,
   #[prop_or_default]
   pub hide_name: bool,
-  #[prop_or_default]
-  pub hide_profiles: bool,
-  #[prop_or_default]
-  pub hide_extensible_properties: bool,
 }
 
 #[component]
@@ -66,7 +62,6 @@ pub fn ShowPolicy(props: &ShowPolicyProps) -> Html {
         permissions={props.policy.permissions().to_vec()}
         obligations={props.policy.obligations().to_vec()}
         prohibitions={props.policy.prohibitions().to_vec()}
-        extensible_properties={props.policy.extensible_properties().clone()}
         assigner={props.policy.assigner().cloned()}
         assignee={props.policy.assignee().cloned()}
       />

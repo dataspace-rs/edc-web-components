@@ -4,7 +4,6 @@ use base64::prelude::BASE64_STANDARD;
 use edc_connector_client::types::policy::{
   Obligation, Permission, Policy, PolicyDefinition, Prohibition,
 };
-use std::collections::HashMap;
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct PolicyDefinitionItem {
@@ -14,7 +13,6 @@ pub struct PolicyDefinitionItem {
   pub permissions: Vec<Permission>,
   pub obligations: Vec<Obligation>,
   pub prohibitions: Vec<Prohibition>,
-  pub extensible_properties: HashMap<String, serde_json::Value>,
   pub assignee: Option<String>,
   pub assigner: Option<String>,
 }
@@ -32,7 +30,6 @@ impl From<PolicyDefinition> for PolicyDefinitionItem {
       permissions: policy_definition.policy().permissions().to_vec(),
       obligations: policy_definition.policy().obligations().to_vec(),
       prohibitions: policy_definition.policy().prohibitions().to_vec(),
-      extensible_properties: policy_definition.policy().extensible_properties().clone(),
       assignee: policy_definition
         .policy()
         .assignee()
@@ -54,7 +51,6 @@ impl From<&Policy> for PolicyDefinitionItem {
       permissions: policy.permissions().to_vec(),
       obligations: policy.obligations().to_vec(),
       prohibitions: policy.prohibitions().to_vec(),
-      extensible_properties: policy.extensible_properties().clone(),
       assignee: policy.assignee().cloned(),
       assigner: policy.assigner().cloned(),
     }

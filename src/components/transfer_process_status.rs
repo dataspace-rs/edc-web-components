@@ -70,11 +70,14 @@ pub fn TransferProcessStatus(props: &TransferProcessStatusProps) -> Html {
             .as_ref()
             .map(|transfer_process| transfer_process.state().clone());
 
-          let error_message = transfer_process.as_ref().and_then(|transfer_process| {
+          let error_message =
             transfer_process
-              .error_detail()
-              .map(|error_detail| error_detail.to_string())
-          });
+              .as_ref()
+              .and_then(|transfer_process: &TransferProcess| {
+                transfer_process
+                  .error_detail()
+                  .map(|error_detail| error_detail.to_string())
+              });
 
           transfer_process_message_setter.set(error_message);
 

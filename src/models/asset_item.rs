@@ -67,6 +67,7 @@ impl AssetItem {
 }
 
 impl From<Asset> for AssetItem {
+  #[allow(deprecated)]
   fn from(asset: Asset) -> Self {
     let id = asset.id().to_string();
     let name = get_property(asset.properties(), "name");
@@ -118,45 +119,39 @@ impl From<Asset> for AssetItem {
       })
       .unwrap_or_default();
 
-    let base_url = asset
-      .data_address()
-      .property("baseUrl")
-      .unwrap_or_default()
+    let data_address = asset.data_address();
+
+    let base_url = data_address
+      .and_then(|data_address| data_address.property("baseUrl").unwrap_or_default())
       .unwrap_or_default();
 
-    let datasource_type = asset
-      .data_address()
-      .property("type")
-      .unwrap_or_default()
+    let datasource_type = data_address
+      .and_then(|data_address| data_address.property("type").unwrap_or_default())
       .unwrap_or_default();
 
-    let proxy_path = get_boolean_property(asset.data_address(), "proxyPath");
-    let proxy_query_params = get_boolean_property(asset.data_address(), "proxyQueryParams");
-    let proxy_method = get_boolean_property(asset.data_address(), "proxyMethod");
-    let proxy_body = get_boolean_property(asset.data_address(), "proxyBody");
+    let proxy_path = get_boolean_property(data_address, "proxyPath");
+    let proxy_query_params = get_boolean_property(data_address, "proxyQueryParams");
+    let proxy_method = get_boolean_property(data_address, "proxyMethod");
+    let proxy_body = get_boolean_property(data_address, "proxyBody");
 
-    let oauth2_client_id = asset
-      .data_address()
-      .property("oauth2:clientId")
-      .unwrap_or_default()
+    let oauth2_client_id = data_address
+      .and_then(|data_address| data_address.property("oauth2:clientId").unwrap_or_default())
       .unwrap_or_default();
 
-    let oauth2_client_secret_key = asset
-      .data_address()
-      .property("oauth2:clientSecretKey")
-      .unwrap_or_default()
+    let oauth2_client_secret_key = data_address
+      .and_then(|data_address| {
+        data_address
+          .property("oauth2:clientSecretKey")
+          .unwrap_or_default()
+      })
       .unwrap_or_default();
 
-    let oauth2_scope = asset
-      .data_address()
-      .property("oauth2:scope")
-      .unwrap_or_default()
+    let oauth2_scope = data_address
+      .and_then(|data_address| data_address.property("oauth2:scope").unwrap_or_default())
       .unwrap_or_default();
 
-    let oauth2_token_url = asset
-      .data_address()
-      .property("oauth2:tokenUrl")
-      .unwrap_or_default()
+    let oauth2_token_url = data_address
+      .and_then(|data_address| data_address.property("oauth2:tokenUrl").unwrap_or_default())
       .unwrap_or_default();
 
     AssetItem {
@@ -195,7 +190,10 @@ impl From<edc_federated_catalog_client::models::Dataset> for AssetItem {
       creator: dataset.creator.map(|creator| Creator {
         name: Some(creator.name),
         thumbnail: Some(Thumbnail {
-          resource: Some(creator.thumbnail.resource),
+          resource: creator
+            .thumbnail
+            .as_ref()
+            .map(|thumbnail| thumbnail.resource.to_owned()),
         }),
       }),
       thumbnail: dataset.thumbnail.map(|thumbnail| Thumbnail {
@@ -234,7 +232,10 @@ impl From<&Dataset<DatasetExtraFields>> for AssetItem {
       creator: extra.creator.as_ref().map(|creator| Creator {
         name: Some(creator.name.to_owned()),
         thumbnail: Some(Thumbnail {
-          resource: Some(creator.thumbnail.resource.to_owned()),
+          resource: creator
+            .thumbnail
+            .as_ref()
+            .map(|thumbnail| thumbnail.resource.to_owned()),
         }),
       }),
       thumbnail: extra.thumbnail.as_ref().map(|thumbnail| Thumbnail {
@@ -281,10 +282,9 @@ fn get_property(properties: &Properties, name: &str) -> String {
     .unwrap_or_default()
 }
 
-fn get_boolean_property(data_address: &DataAddress, name: &str) -> bool {
+fn get_boolean_property(data_address: Option<&DataAddress>, name: &str) -> bool {
   data_address
-    .property::<String>(name)
-    .unwrap_or_default()
+    .and_then(|data_address| data_address.property::<String>(name).unwrap_or_default())
     .unwrap_or_default()
     == "true"
 }

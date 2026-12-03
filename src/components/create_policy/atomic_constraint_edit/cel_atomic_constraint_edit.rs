@@ -105,9 +105,15 @@ pub struct CommonExpressionLanguageItem {
 }
 impl From<CommonExpressionLanguage> for CommonExpressionLanguageItem {
   fn from(value: CommonExpressionLanguage) -> Self {
+    let description = if value.description().is_empty() {
+      None
+    } else {
+      Some(value.description().to_string())
+    };
+
     CommonExpressionLanguageItem {
       left_operand: value.left_operand().to_string(),
-      description: value.description().clone(),
+      description,
     }
   }
 }

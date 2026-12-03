@@ -37,7 +37,6 @@ pub fn PolicyCard(props: &PolicyCardProps) -> Html {
             permissions={props.policy_definition_item.permissions.clone()}
             obligations={props.policy_definition_item.obligations.clone()}
             prohibitions={props.policy_definition_item.prohibitions.clone()}
-            extensible_properties={props.policy_definition_item.extensible_properties.clone()}
             assigner={props.policy_definition_item.assigner.clone()}
             assignee={props.policy_definition_item.assignee.clone()}
           />

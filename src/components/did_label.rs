@@ -13,6 +13,15 @@ pub fn DidLabel(props: &DidLabelProps) -> Html {
   let did_resolver_context = use_did_resolver_context();
   let my_did_provider_context = use_my_did_provider_context();
 
+  use_effect_with(
+    (did_resolver_context.clone(), props.did.clone()),
+    |(did_resolver_context, did)| {
+      if let Some(did_resolver_context) = did_resolver_context {
+        did_resolver_context.resolve(did);
+      }
+    },
+  );
+
   let participant = use_memo(
     (did_resolver_context.clone(), props.did.clone()),
     |(did_resolver_context, did)| {
