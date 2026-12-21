@@ -145,13 +145,13 @@ pub fn DeleteParticipant(props: &DeleteParticipantProps) -> Html {
 }
 
 #[derive(Clone, PartialEq, Properties)]
-pub struct ShowParticipantProps {
-  pub participant_id: String,
-  pub onshow: Callback<String>,
+struct ShowParticipantProps {
+  participant_id: String,
+  onshow: Callback<String>,
 }
 
 #[function_component]
-pub fn ShowParticipant(props: &ShowParticipantProps) -> Html {
+fn ShowParticipant(props: &ShowParticipantProps) -> Html {
   let onclick = use_callback(
     (props.onshow.clone(), props.participant_id.clone()),
     move |_, (onshow, participant_id)| {

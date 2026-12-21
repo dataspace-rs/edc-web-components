@@ -7,6 +7,7 @@ use yew_oauth2::prelude::use_latest_access_token;
 pub struct EdcConnectorState {
   management_url: String,
   api_key: Option<String>,
+  participant_context: Option<String>,
   latest_access_token_context: Option<LatestAccessToken>,
 }
 
@@ -30,6 +31,12 @@ impl EdcConnectorState {
       builder
     };
 
+    let builder = if let Some(participant_context) = &self.participant_context {
+      builder.participant_context(participant_context)
+    } else {
+      builder
+    };
+
     builder.build().ok()
   }
 }
@@ -40,6 +47,8 @@ pub struct EdcConnectorContextProviderProps {
   pub children: Html,
   pub management_url: String,
   pub api_key: Option<String>,
+  #[prop_or_default]
+  pub participant_context: Option<String>,
 }
 
 #[component]
@@ -52,6 +61,7 @@ pub fn EdcConnectorContextProvider(props: &EdcConnectorContextProviderProps) -> 
     use_state(move || EdcConnectorState {
       management_url: props.management_url.clone(),
       api_key: props.api_key.clone(),
+      participant_context: props.participant_context.clone(),
       latest_access_token_context,
     })
   };
@@ -60,13 +70,21 @@ pub fn EdcConnectorContextProvider(props: &EdcConnectorContextProviderProps) -> 
     (
       props.management_url.clone(),
       props.api_key.clone(),
+      props.participant_context.clone(),
       edc_connector_context.setter(),
       latest_access_token_context.clone(),
     ),
-    |(management_url, api_key, edc_connector_context_setter, latest_access_token_context)| {
+    |(
+      management_url,
+      api_key,
+      participant_context,
+      edc_connector_context_setter,
+      latest_access_token_context,
+    )| {
       edc_connector_context_setter.set(EdcConnectorState {
         management_url: management_url.clone(),
         api_key: api_key.clone(),
+        participant_context: participant_context.clone(),
         latest_access_token_context: latest_access_token_context.clone(),
       });
     },

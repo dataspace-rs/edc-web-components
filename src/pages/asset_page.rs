@@ -113,7 +113,7 @@ pub fn AssetPageInner(props: &AssetPageInnerProps) -> HtmlResult {
 
       if let Some(client) = edc_connector_context.get_client() {
         let items = client
-          .assets(EdcConnectorApiVersion::V4)
+          .assets(EdcConnectorApiVersion::V5Beta)
           .query(query)
           .await
           .map_err(|error| {

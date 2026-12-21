@@ -1,5 +1,7 @@
 mod cel_atomic_constraint_edit;
+mod consumer_defined_value_edit;
 mod default_atomic_constraint_edit;
+mod value_descriptor;
 
 use cel_atomic_constraint_edit::CelAtomicConstraintEdit;
 use default_atomic_constraint_edit::DefaultAtomicConstraintEdit;
